@@ -14,6 +14,7 @@ const path = require('path');
 const { risks } = require('./keyflow');
 
 const FLOWS = path.join(__dirname, '..', 'flows');
+const BRAND_TEXT = /\b(?:MacroDroid|Tasker|Automate)\b/i;
 
 // Uygulamanin tanidigi adim turleri. Listede olmayan bir tur, eski surumlerde
 // sessizce atlanir - yani akis yarim calisir. Onu burada durdurmak daha iyi.
@@ -99,6 +100,12 @@ function validateFile(file) {
   }
   if (!doc.description || typeof doc.description.en !== 'string') {
     err('description.en zorunlu');
+  }
+  if (doc.title?.en && BRAND_TEXT.test(doc.title.en)) {
+    err('title.en marka adi icermemeli');
+  }
+  if (doc.description?.en && BRAND_TEXT.test(doc.description.en)) {
+    err('description.en marka adi icermemeli');
   }
   if (!doc.author || !/^[A-Za-z0-9-]{1,39}$/.test(doc.author)) {
     err('author GitHub kullanici adi olmali');

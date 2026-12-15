@@ -1,6 +1,6 @@
 {
  "title": {
-  "en": "Fast Charging (Macrodroid triggering) Checking and Auto-Warn"
+  "en": "Fast Charging Check and Auto-Warn"
  },
  "description": {
   "en": "Trigger: power. 5 steps. Community template by NP-chaonay."
@@ -16,7 +16,7 @@
   "url": "https://templates.macrodroid.com/view/8195"
  },
  "flow": {
-  "name": "Fast Charging (Macrodroid triggering) Checking and Auto-Warn",
+  "name": "Fast Charging Check and Auto-Warn",
   "enabled": false,
   "steps": [
    {

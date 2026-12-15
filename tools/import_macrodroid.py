@@ -38,6 +38,14 @@ UNTRANSLATED = set()
 NO_TR_STEPS = {"CLICK_TEXT","LONG_CLICK_TEXT","TYPE_TEXT","READ_VIEW_TEXT","SET_VAR","LAUNCH_APP","ROOT_SHELL",
                "HTTP_GET","HTTP_POST","SEND_BROADCAST","LAUNCH_INTENT","WRITE_FILE","COPY_TO_CLIPBOARD","DIAL"}
 TR_KEYS = {"text","title","message","options","hint"}
+BRAND_TEXT = re.compile(r"\b(?:MacroDroid|Tasker|Automate)\b", re.I)
+
+def user_facing_text(text):
+    text = BRAND_TEXT.sub("", text or "")
+    text = re.sub(r"\(\s*[),]*\s*\)", "", text)
+    text = re.sub(r"\s+", " ", text)
+    text = re.sub(r"\s+([,.])", r"\1", text)
+    return text.strip(" -")
 
 def tr_text(s):
     if not s or s.startswith("$") or not re.search(r"[A-Za-z\u00c0-\uffff]", s): return s
@@ -573,10 +581,12 @@ def main():
         cat = CATS.get(t.get("categoryId"), "Miscellaneous")
         nsteps = len([s for s in flow['steps'] if not s['type'].startswith('END_')])
         trg_desc = ", ".join(x["type"].replace("_"," ").lower() for x in flow["triggers"]) or "manual"
+        name = user_facing_text(flow["name"])
+        username = user_facing_text(t.get("username",""))
         doc = {
-            "title": {"en": flow["name"]},
+            "title": {"en": name},
             "description": {"en": f"Trigger: {trg_desc}. {nsteps} step{'s' if nsteps != 1 else ''}. "
-                                  f"Community template by {t.get('username','?')}."},
+                                  f"Community template by {username or '?' }."},
             "tags": [cat.lower().replace(" & ","-").replace(" ","-"), "macrodroid"],
             "source": {"macrodroid_id": int(tid), "author": t.get("username",""), "stars": t.get("starCount",0),
                        "url": f"https://templates.macrodroid.com/view/{tid}"},
