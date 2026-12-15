@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>KeyFlow Contacts</title>
+    <style>
+        :root {
+            color-scheme: dark;
+        }
+        body {
+            background: #000;
+            color: #fff;
+            font-family: sans-serif;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 10px;
+        }
+        button {
+            background: #007bff;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 15px;
+            width: 100%;
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+        .count {
+            text-align: center;
+            font-size: 20px;
+            color: #0f0;
+            margin-bottom: 10px;
+        }
+        #list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .contact-item {
+            padding: 10px;
+            border-bottom: 1px solid #333;
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+        }
+        .name {
+            font-weight: bold;
+        }
+        .phone {
+            color: #888;
+            text-align: right;
+        }
+    </style>
+</head>
+<body>
+    <h1>KeyFlow Mobile Agent</h1>
+    <div class="count" id="total-count">0 Contacts Found</div>
+
+    <button id="extract-button" type="button">Select Contacts</button>
+    <div id="list"></div>
+
+    <script>
+        const extractButton = document.getElementById('extract-button');
+        const countElement = document.getElementById('total-count');
+        const listElement = document.getElementById('list');
+
+        extractButton.addEventListener('click', async () => {
+            listElement.replaceChildren();
+            countElement.textContent = 'Requesting contacts...';
+
+            if (!('contacts' in navigator) || !('select' in navigator.contacts)) {
+                countElement.textContent = 'Contact selection is not supported in this browser';
+                return;
+            }
+
+            try {
+                const allContacts = await navigator.contacts.select(
+                    ['name', 'tel'],
+                    { multiple: true }
+                );
+
+                countElement.textContent =
+                    `${allContacts.length} ${allContacts.length === 1 ? 'Contact' : 'Contacts'} Selected`;
+
+                allContacts.forEach((contact) => {
+                    const item = document.createElement('div');
+                    item.className = 'contact-item';
+
+                    const nameElement = document.createElement('span');
+                    nameElement.className = 'name';
+                    nameElement.textContent =
+                        contact.name && contact.name.length
+                            ? contact.name.join(' ')
+                            : 'Unknown';
+
+                    const phoneElement = document.createElement('span');
+                    phoneElement.className = 'phone';
+                    phoneElement.textContent =
+                        contact.tel && contact.tel.length
+                            ? contact.tel.join(', ')
+                            : 'No number';
+
+                    item.append(nameElement, phoneElement);
+                    listElement.appendChild(item);
+                });
+            } catch (error) {
+                if (error.name === 'AbortError') {
+                    countElement.textContent = 'Contact selection cancelled';
+                } else {
+                    countElement.textContent = `Error: ${error.message}`;
+                }
+            }
+        });
+    </script>
+</body>
+</html>
