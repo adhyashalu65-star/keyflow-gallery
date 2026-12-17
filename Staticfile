@@ -1,0 +1,3 @@
+# Railpack (Railway): bu depo bir uygulama degil, statik bir galeri.
+# Kokte derlenecek bir sey yok; docs/ klasorunu oldugu gibi sun.
+root: docs
